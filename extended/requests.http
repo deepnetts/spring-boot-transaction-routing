@@ -1,0 +1,61 @@
+### Domestic Visa credit card payment in the US
+POST http://localhost:8080/api/routing/decisions
+Content-Type: application/json
+
+{"transactionId": "demo-1", "amount": 120.00, "currency": "USD", "cardBrand": "VISA", "cardType": "CREDIT",
+ "issuerCountry": "US", "merchantCountry": "US", "mcc": "5411", "channel": "ECOMMERCE",
+ "threeDsAuthenticated": true, "customerRiskScore": 0.05}
+
+### Cross-border hotel booking with a Mastercard issued in Germany
+POST http://localhost:8080/api/routing/decisions
+Content-Type: application/json
+
+{"transactionId": "demo-2", "amount": 640.00, "currency": "USD", "cardBrand": "MASTERCARD", "cardType": "CREDIT",
+ "issuerCountry": "DE", "merchantCountry": "US", "mcc": "7011", "channel": "ECOMMERCE",
+ "threeDsAuthenticated": true, "customerRiskScore": 0.1}
+
+### High-risk merchant (gambling) with a risky customer
+POST http://localhost:8080/api/routing/decisions
+Content-Type: application/json
+
+{"transactionId": "demo-3", "amount": 80.00, "currency": "USD", "cardBrand": "VISA", "cardType": "CREDIT",
+ "issuerCountry": "US", "merchantCountry": "US", "mcc": "7995", "channel": "ECOMMERCE",
+ "threeDsAuthenticated": false, "customerRiskScore": 0.7}
+
+### American Express card
+POST http://localhost:8080/api/routing/decisions
+Content-Type: application/json
+
+{"transactionId": "demo-4", "amount": 250.00, "currency": "USD", "cardBrand": "AMEX", "cardType": "CREDIT",
+ "issuerCountry": "US", "merchantCountry": "US", "mcc": "5311", "channel": "POS"}
+
+### No route can process this transaction -> 422 Unprocessable Content
+POST http://localhost:8080/api/routing/decisions
+Content-Type: application/json
+
+{"transactionId": "demo-5", "amount": 150000.00, "currency": "USD", "cardBrand": "AMEX", "cardType": "CREDIT",
+ "issuerCountry": "US", "merchantCountry": "US", "mcc": "5411", "channel": "POS"}
+
+### Take a route offline; it is then excluded from decisions
+PUT http://localhost:8080/api/routing/routes/DOMESTIC_ACQUIRER/availability
+Content-Type: application/json
+
+{"available": false}
+
+### Bring the route back online
+PUT http://localhost:8080/api/routing/routes/DOMESTIC_ACQUIRER/availability
+Content-Type: application/json
+
+{"available": true}
+
+### Active model with evaluation and business value (simulation results)
+GET http://localhost:8080/api/routing/model
+
+### Retrain; 409 Conflict if the candidate fails the quality gate and the active model is kept
+POST http://localhost:8080/api/routing/model/retrain
+
+### Model status
+GET http://localhost:8080/actuator/health
+
+### Decision counter by route and source
+GET http://localhost:8080/actuator/metrics/routing.decisions

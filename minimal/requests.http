@@ -1,0 +1,23 @@
+### 1. Safe domestic debit payment in a store -> expected LOCAL_BANK
+POST http://localhost:8080/api/routing/recommendation
+Content-Type: application/json
+
+{"amount": 80, "crossBorder": false, "online": false, "debitCard": true, "riskScore": 0.05}
+
+### 2. Online payment with a card issued abroad -> expected GLOBAL_PROCESSOR
+POST http://localhost:8080/api/routing/recommendation
+Content-Type: application/json
+
+{"amount": 120, "crossBorder": true, "online": true, "debitCard": false, "riskScore": 0.05}
+
+### 3. Risky online payment -> expected RISK_SPECIALIST
+POST http://localhost:8080/api/routing/recommendation
+Content-Type: application/json
+
+{"amount": 60, "crossBorder": false, "online": true, "debitCard": false, "riskScore": 0.7}
+
+### 4. Invalid payment (negative amount, risk score above 1) -> 400 Bad Request
+POST http://localhost:8080/api/routing/recommendation
+Content-Type: application/json
+
+{"amount": -5, "crossBorder": false, "online": true, "debitCard": false, "riskScore": 3}

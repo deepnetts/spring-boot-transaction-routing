@@ -1,0 +1,17 @@
+# Maven build output
+target/
+
+# Trained Deep Netts models are generated on the first start and never published
+*.dnet
+*.dnet.tmp
+
+# IDE and editor settings
+nb-configuration.xml
+nbactions.xml
+.idea/
+*.iml
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db

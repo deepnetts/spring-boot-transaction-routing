@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: transaction-routing
+  mvc:
+    problemdetails:
+      enabled: true
+
+routing:
+  model:
+    path: models/routing-model.dnet
+    retrain-on-startup: false
+    training-samples: 20000
+    test-samples: 4000
+    hidden-layers: [32, 16]
+    max-epochs: 20
+    max-error: 0.05
+    learning-rate: 0.001
+    seed: 42
+    # scheduled retraining, e.g. "0 0 3 * * *" for 03:00 every day; "-" disables it
+    retrain-cron: "-"
+    # a retrained model is activated only if its net amount is at most 1 % below the active model's
+    quality-tolerance: 0.01
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

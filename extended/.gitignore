@@ -1,0 +1,9 @@
+# Maven build output
+/target/
+
+# Trained network, created on the first start
+/models/
+
+# NetBeans project settings (kept locally, not published)
+/nb-configuration.xml
+/nbactions.xml
