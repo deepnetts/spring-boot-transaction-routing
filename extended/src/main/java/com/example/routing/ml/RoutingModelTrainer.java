@@ -68,9 +68,7 @@ public class RoutingModelTrainer {
                 .setMaxEpochs(properties.maxEpochs())
                 .setMaxError(properties.maxError())
                 .setShuffle(true);
-        if (properties.batchSize() > 0) {
-            trainer.setBatchMode(true).setBatchSize(properties.batchSize());
-        }
+        // Deep Netts 4.0.4 updates the weights after every training example; its batch settings have no effect
 
         log.info("Training routing network on {} examples (data seed {}, {} features, hidden layers {})",
                 trainingData.size(), dataSeed, FeatureEncoder.FEATURE_COUNT, properties.hiddenLayers());

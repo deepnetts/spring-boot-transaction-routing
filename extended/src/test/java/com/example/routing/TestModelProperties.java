@@ -21,6 +21,6 @@ public final class TestModelProperties {
 
     public static ModelProperties withTraining(Path modelFile, int trainingSamples, int maxEpochs) {
         return new ModelProperties(modelFile, false, trainingSamples, TEST_SAMPLES, List.of(32, 16),
-                maxEpochs, 0.05f, 0.001f, 64, 42, "-", 0.01);
+                maxEpochs, 0.05f, 0.001f, 42, "-", 0.01);
     }
 }

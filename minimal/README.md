@@ -209,8 +209,7 @@ Delete the `model` directory after any change to the inputs or processors, so th
   3. Update `FEATURE_COUNT` and the column names in `RoutingModel.train`.
 - **Use your own data:** replace `PaymentSimulator.generate` with code that returns `LabeledPayment` records built
   from historical payments. Take the selection bias described under Limitations into account.
-- **Tune training:** the hidden layer size, learning rate, number of epochs and batch size are set in
-  `RoutingModel.train`.
+- **Tune training:** the hidden layer size, learning rate and number of epochs are set in `RoutingModel.train`.
 
 ## Testing
 
@@ -236,3 +235,7 @@ The test suite takes about 30–40 seconds.
   the default multithreading made each epoch about 25 times slower.
 - `TabularDataSet.setColumnNames(...)` is required before training. Without it, training fails with
   `Class label cannot be null or empty String`.
+- The trainer updates the weights after every training example, also when batch mode is enabled. With 5,000 payments
+  and 100 epochs, that is 500,000 updates. `setBatchMode` and `setBatchSize` therefore have no effect, and the example
+  does not set them. In a test with the same data and seed, training without batch mode and with batch sizes 32, 500
+  and 2,000 gave identical losses and predictions. This was checked with CPU training only, not with CUDA.

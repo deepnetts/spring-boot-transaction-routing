@@ -199,8 +199,8 @@ The machine learning code is in the `ml` package:
 Training and inference use the same encoder.
 
 **Training.** The network has the layers 29 → 32 → 16 (ReLU) → 5 (softmax), one output per route. It is trained with
-cross-entropy loss and the Adam optimizer (learning rate 0.001, batch size 64, 20 epochs) on 20,000 synthetic
-transactions.
+cross-entropy loss and the Adam optimizer (learning rate 0.001, 20 epochs) on 20,000 synthetic transactions. The
+weights are updated after every training example (see [Deep Netts 4.0.4 Notes](#deep-netts-404-notes)).
 
 **Saving and loading.** Models are written to a temporary file and then moved into place, so an interrupted save never
 leaves a partial model behind. On startup, the saved model is loaded if its number of inputs and outputs matches the
@@ -344,7 +344,6 @@ All settings are under `routing.model` in [`application.yml`](src/main/resources
 | `max-epochs`         | `20`                        | Maximum number of training epochs.                                |
 | `max-error`          | `0.05`                      | Training stops early when the loss falls below this value.        |
 | `learning-rate`      | `0.001`                     | Adam learning rate.                                               |
-| `batch-size`         | `64`                        | Mini-batch size; `0` updates after every example.                 |
 | `seed`               | `42`                        | Seed of the first training run and the network weights. The evaluation set uses `seed − 1`. |
 | `retrain-cron`       | `-`                         | Cron expression for scheduled retraining; `-` disables it.        |
 | `quality-tolerance`  | `0.01`                      | Allowed drop in net amount for a candidate, as a fraction (0.01 = 1 %). |
@@ -407,3 +406,7 @@ The tests use a smaller training configuration and run in about 40 seconds. They
 - Training uses one thread (`DeepNetts.getInstance().setMaxThreads(1)`, a JVM-wide setting). With the default
   multithreading, one epoch took 10.6–11.7 s on the reference machine; with one thread it took 2.5–3.2 s.
 - `TabularDataSet.setColumnNames(...)` is required before training; the column names serve as class labels.
+- The trainer updates the weights after every training example, also when batch mode is enabled. `setBatchMode` and
+  `setBatchSize` therefore have no effect, and the example has no batch size setting. With the default settings,
+  training with and without batch size 64 gave identical predictions on the evaluation set. This was checked with CPU
+  training only, not with CUDA.

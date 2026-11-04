@@ -106,12 +106,11 @@ public class RoutingModel {
                 .lossFunction(LossType.CROSS_ENTROPY)
                 .randomSeed(42)
                 .build();
+        // Deep Netts 4.0.4 updates the weights after every training example; its batch settings have no effect
         network.getTrainer()
                 .setOptimizer(OptimizerType.ADAM)
                 .setLearningRate(0.001f)
-                .setMaxEpochs(100)
-                .setBatchMode(true)
-                .setBatchSize(32);
+                .setMaxEpochs(100);
 
         log.info("Training routing model on {} payments", trainingSet.size());
         long start = System.nanoTime();
