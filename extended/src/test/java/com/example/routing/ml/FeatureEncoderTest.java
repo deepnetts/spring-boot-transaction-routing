@@ -8,12 +8,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class FeatureEncoderTest {
 
+    private final FeatureEncoder encoder = new FeatureEncoder();
+
     @Test
     void encodesEveryFeatureInARangeTheNetworkCanUse() {
         assertThat(FeatureEncoder.FEATURE_NAMES).hasSize(FeatureEncoder.FEATURE_COUNT).doesNotHaveDuplicates();
 
         for (TrainingDataGenerator.LabeledTransaction example : new TrainingDataGenerator(7).generate(500)) {
-            float[] features = FeatureEncoder.encode(example.transaction());
+            float[] features = encoder.toTensor(example.transaction()).getValues();
             assertThat(features).hasSize(FeatureEncoder.FEATURE_COUNT);
             for (float value : features) {
                 assertThat(value).isBetween(-1f, 1f);
@@ -24,7 +26,7 @@ class FeatureEncoderTest {
     @Test
     void oneHotEncodesTheCardBrand() {
         Transaction tx = new TrainingDataGenerator(7).generate(1).getFirst().transaction();
-        float[] features = FeatureEncoder.encode(tx);
+        float[] features = encoder.toTensor(tx).getValues();
 
         int offset = FeatureEncoder.FEATURE_NAMES.indexOf("brand_visa");
         float sum = 0;

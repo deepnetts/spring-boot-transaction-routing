@@ -15,7 +15,7 @@ workflow. Read the README of the example you are changing before you start.
 | Processors and fees        | `Processor`                                         | `domain/Route`                                             |
 | Request record             | `PaymentRequest`                                    | `domain/Transaction`                                       |
 | Synthetic data and labels  | `PaymentSimulator`                                  | `ml/TrainingDataGenerator`                                 |
-| Preprocessing              | `PaymentEncoder` (implements `TensorEncoder`)       | `ml/FeatureEncoder`                                        |
+| Preprocessing              | `PaymentEncoder` (implements `TensorEncoder`)       | `ml/FeatureEncoder` (implements `ml/TensorEncoder`)        |
 | Training and evaluation    | `RoutingModel.train`, `RoutingModel.evaluate`       | `ml/RoutingModelTrainer`                                   |
 | Saving, loading, retraining| `RoutingModel.save`, `RoutingModel.load`            | `ml/RoutingModelService`                                   |
 | Configuration              | `application.properties`                            | `application.yml`, `config/ModelProperties`                |
@@ -29,7 +29,7 @@ workflow. Read the README of the example you are changing before you start.
    inference, scaled to roughly −1 to 1.
    - Minimal: `PaymentEncoder.toTensor` and `PaymentEncoder.FEATURE_NAMES` must agree; the network size and the
      column names in `train` are derived from `FEATURE_NAMES`, and `PaymentEncoderTest` checks the count.
-   - Extended: `FeatureEncoder.encode` and `featureNames` must agree; `encode` throws if the counts differ.
+   - Extended: `FeatureEncoder.toTensor` and `featureNames` must agree; `toTensor` throws if the counts differ.
 3. **Keep evaluation data independent.** Training data must never be generated with the evaluation seed or overlap
    the evaluation set. Do not tune thresholds or hyperparameters on the evaluation set and then report it as a held-out
    result.
@@ -57,7 +57,7 @@ workflow. Read the README of the example you are changing before you start.
 ### Add a model input
 
 1. Add the field, with validation, to `PaymentRequest` or `Transaction`.
-2. Encode it in `PaymentEncoder.toTensor` or `FeatureEncoder.encode`, and add its name to
+2. Encode it in `PaymentEncoder.toTensor` or `FeatureEncoder.toTensor`, and add its name to
    `PaymentEncoder.FEATURE_NAMES` or `FeatureEncoder.featureNames`, in the same position.
 3. Make the simulator use the field. An input that does not influence the labels carries no signal.
 4. Update `requests.http`, the README request tables and the tests. Delete the saved model.

@@ -15,6 +15,9 @@ public final class TrainedModel {
 
     public enum Origin { TRAINED, LOADED }
 
+    /** Turns a transaction into the network's input tensor; shared by training and inference. */
+    static final TensorEncoder<Transaction, Tensor1D> ENCODER = new FeatureEncoder();
+
     private final FeedForwardNetwork network;
     private final ModelMetrics metrics;
     private final Instant createdAt;
@@ -29,21 +32,19 @@ public final class TrainedModel {
 
     /** Returns one score per {@link Route}, indexed by ordinal; scores sum to 1. */
     public float[] predict(Transaction tx) {
-        return predict(FeatureEncoder.encode(tx));
-    }
-
-    float[] predict(float[] features) {
+        Tensor1D input = ENCODER.toTensor(tx);
         synchronized (network) {
-            return predict(network, features);
+            return predict(network, input);
         }
     }
 
     /**
-     * Runs the network on one feature vector. Uses {@code predict(Tensor)} because in Deep Netts 4.0.4
-     * {@code FeedForwardNetwork.predict(float[])} fails on a network loaded from a file.
+     * Runs the network on one input tensor. Uses {@code predict(Tensor)} because in Deep Netts 4.0.4
+     * {@code FeedForwardNetwork.predict(float[])} fails on a network loaded from a file. Deep Netts returns
+     * the same output array on every call, so the scores are copied.
      */
-    static float[] predict(FeedForwardNetwork network, float[] features) {
-        return network.predict(Tensor1D.of(features)).getValues().clone();
+    static float[] predict(FeedForwardNetwork network, Tensor1D input) {
+        return network.predict(input).getValues().clone();
     }
 
     /** Unique version, stored in the network's label so that it is saved and loaded with the model file. */

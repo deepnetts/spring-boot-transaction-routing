@@ -14,6 +14,7 @@ import deepnetts.net.layers.activation.ActivationType;
 import deepnetts.net.loss.LossType;
 import deepnetts.net.train.BackpropagationTrainer;
 import deepnetts.net.train.opt.OptimizerType;
+import deepnetts.tensor.Tensor1D;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -112,8 +113,8 @@ public class RoutingModelTrainer {
                 new TabularDataSet<>(FeatureEncoder.FEATURE_COUNT, Route.values().length);
         for (LabeledTransaction example : examples) {
             dataSet.add(new DataSetItem(
-                    FeatureEncoder.encode(example.transaction()),
-                    TrainedModel.oneHot(example.bestRoute())));
+                    TrainedModel.ENCODER.toTensor(example.transaction()),
+                    Tensor1D.of(TrainedModel.oneHot(example.bestRoute()))));
         }
         String[] columns = new String[FeatureEncoder.FEATURE_COUNT + Route.values().length];
         FeatureEncoder.FEATURE_NAMES.toArray(columns);
@@ -128,7 +129,7 @@ public class RoutingModelTrainer {
                                  Float trainingLoss, Integer epochs) {
         // like RoutingService: the model only chooses among routes that can process the transaction
         Function<Transaction, Route> modelChoice = tx -> {
-            float[] scores = TrainedModel.predict(network, FeatureEncoder.encode(tx));
+            float[] scores = TrainedModel.predict(network, TrainedModel.ENCODER.toTensor(tx));
             return bestEligible(tx, Comparator.comparingDouble(route -> scores[route.ordinal()]));
         };
 

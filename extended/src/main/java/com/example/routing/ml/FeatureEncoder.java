@@ -5,6 +5,7 @@ import com.example.routing.domain.CardType;
 import com.example.routing.domain.Channel;
 import com.example.routing.domain.MerchantCategory;
 import com.example.routing.domain.Transaction;
+import deepnetts.tensor.Tensor1D;
 
 import java.time.DayOfWeek;
 import java.time.OffsetDateTime;
@@ -13,11 +14,11 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Turns a {@link Transaction} into the numeric input vector of the routing network.
+ * Turns a {@link Transaction} into the input tensor of the routing network.
  * Every feature is scaled to roughly [-1, 1] so no explicit normalizer is needed,
- * and the same encoding is used for training and inference.
+ * and the same encoder is used for training and inference.
  */
-public final class FeatureEncoder {
+public final class FeatureEncoder implements TensorEncoder<Transaction, Tensor1D> {
 
     /** Currencies with their own input; everything else falls into an "other" bucket. */
     static final List<String> MAJOR_CURRENCIES = List.of("USD", "EUR", "GBP");
@@ -27,10 +28,8 @@ public final class FeatureEncoder {
     public static final List<String> FEATURE_NAMES = featureNames();
     public static final int FEATURE_COUNT = FEATURE_NAMES.size();
 
-    private FeatureEncoder() {
-    }
-
-    public static float[] encode(Transaction tx) {
+    @Override
+    public Tensor1D toTensor(Transaction tx) {
         float[] features = new float[FEATURE_COUNT];
         int i = 0;
 
@@ -59,7 +58,7 @@ public final class FeatureEncoder {
         if (i != FEATURE_COUNT) {
             throw new IllegalStateException("Encoded " + i + " features, expected " + FEATURE_COUNT);
         }
-        return features;
+        return Tensor1D.of(features);
     }
 
     private static List<String> featureNames() {

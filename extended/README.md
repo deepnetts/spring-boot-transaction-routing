@@ -181,7 +181,7 @@ The machine learning code is in the `ml` package:
 | Step              | Class                   | Description                                                                 |
 |-------------------|-------------------------|-----------------------------------------------------------------------------|
 | Training data     | `TrainingDataGenerator` | Generates synthetic labelled transactions.                                  |
-| Preprocessing     | `FeatureEncoder`        | Converts a transaction into 29 numbers, each roughly between −1 and 1.      |
+| Preprocessing     | `FeatureEncoder`        | Converts a transaction into a `Tensor1D` of 29 numbers, each roughly between −1 and 1. Implements the generic `TensorEncoder` interface. |
 | Training          | `RoutingModelTrainer`   | Builds and trains the network.                                              |
 | Evaluation        | `RoutingModelTrainer`   | Measures accuracy and business value on a fixed evaluation set.             |
 | Saving / loading  | `RoutingModelService`   | Writes and reads the network with Deep Netts `FileIO`.                      |
@@ -196,7 +196,7 @@ The machine learning code is in the `ml` package:
 - a weekend flag;
 - the customer risk score and the number of recent declines.
 
-Training and inference use the same encoder.
+Training and inference use the same encoder instance, `TrainedModel.ENCODER`, through the `TensorEncoder` interface.
 
 **Training.** The network has the layers 29 → 32 → 16 (ReLU) → 5 (softmax), one output per route. It is trained with
 cross-entropy loss and the Adam optimizer (learning rate 0.001, 20 epochs) on 20,000 synthetic transactions. The
@@ -221,7 +221,7 @@ src/main/java/com/example/routing/
 Recommended reading order:
 1. `Transaction` and `Route`
 2. `RoutingService`
-3. `FeatureEncoder`
+3. `TensorEncoder` and `FeatureEncoder`
 4. `RoutingModelTrainer`
 5. `RoutingModelService`
 6. `RoutingController`
@@ -375,8 +375,8 @@ newly trained one. Delete `models/routing-model.dnet` after other changes to the
   new route also needs a case in `TrainingDataGenerator.approvalRate`.
 - **Add a feature:**
   1. Add the field to `Transaction`.
-  2. Encode it in `FeatureEncoder.encode`.
-  3. Add its name in `FeatureEncoder.featureNames`.
+  2. Encode it in `FeatureEncoder.toTensor`.
+  3. Add its name in `FeatureEncoder.featureNames`, in the same position.
 - **Use your own data:** replace `TrainingDataGenerator` with a reader that returns `LabeledTransaction` records from
   historical authorizations, and evaluate on a held-out part of the same data. See Limitations for selection bias.
 - **Change the trade-off between approval and cost:** adjust `FEE_WEIGHT` in `TrainingDataGenerator`.
