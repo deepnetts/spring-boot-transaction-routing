@@ -99,7 +99,7 @@ public class RoutingModel {
                 .lossFunction(LossType.CROSS_ENTROPY)
                 .randomSeed(42)
                 .build();
-        // Deep Netts 4.0.4 updates the weights after every training example; its batch settings have no effect
+        // Deep Netts 4.0.5 updates the weights after every training example; its batch settings have no effect
         network.getTrainer()
                 .setOptimizer(OptimizerType.ADAM)
                 .setLearningRate(0.001f)
@@ -179,8 +179,8 @@ public class RoutingModel {
 
     /** Runs the network. Returns one softmax score per processor; the scores sum to 1. */
     static float[] predict(FeedForwardNetwork network, Tensor1D input) {
-        // predict(Tensor) also works on a network loaded from a file; predict(float[]) does not in Deep Netts 4.0.4.
-        // Deep Netts returns the same output array on every call, so the scores are copied.
+        // The network always receives the encoder's tensor. Deep Netts predict(float[]) is not used: in 4.0.5 it fails
+        // on a network loaded from a file. Deep Netts returns the same output array on every call, so it is copied.
         return network.predict(input).getValues().clone();
     }
 

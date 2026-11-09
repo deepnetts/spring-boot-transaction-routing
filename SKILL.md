@@ -37,8 +37,10 @@ workflow. Read the README of the example you are changing before you start.
    `extended/models/`.
    - The extended example retrains automatically if the number of inputs or outputs changed.
    - The minimal example does not check this.
-5. **Keep the Deep Netts 4.0.4 workarounds:**
-   - predict with `network.predict(Tensor1D.of(features))`, not `predict(float[])`;
+5. **Keep the Deep Netts 4.0.5 workarounds:**
+   - give the network the tensor from the encoder (`network.predict(tensor)`); never call Deep Netts
+     `predict(float[])`, which fails on a network loaded from a file;
+   - copy the scores that `predict` returns (`getValues().clone()`), because Deep Netts reuses the output array;
    - train on one thread (`DeepNetts.getInstance().setMaxThreads(1)`);
    - set `TabularDataSet.setColumnNames(...)` before training.
 6. **Report results honestly.** Results on synthetic data are simulation results. Model scores are softmax outputs,

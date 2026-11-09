@@ -234,15 +234,25 @@ The tests check that:
 
 The test suite takes about 30–40 seconds.
 
-## Deep Netts 4.0.4 Notes
+## Deep Netts 4.0.5 Notes
 
-- `FeedForwardNetwork.predict(float[])` throws a `NullPointerException` on a network loaded from a file. Use
-  `network.predict(Tensor1D.of(features))` instead, as `RoutingModel.predict` does.
+The example uses Deep Netts 4.0.5. The issues below were found with 4.0.4 and checked again with 4.0.5. All of them
+are still present except the last one.
+
+- Deep Netts `FeedForwardNetwork.predict(float[])` throws a `NullPointerException` on a network loaded from a file;
+  `predict(Tensor)` works. The example never calls `predict(float[])`: `PaymentEncoder` returns a `Tensor1D`, and
+  `RoutingModel.predict` passes that tensor to the network. Keep it that way when you change the code.
+- `predict` returns the same output array on every call, so the next prediction overwrites the previous scores.
+  `RoutingModel.predict` therefore returns a copy.
 - Training uses one thread (`DeepNetts.getInstance().setMaxThreads(1)`, a JVM-wide setting). For this small network,
-  the default multithreading made each epoch about 25 times slower.
+  the default multithreading made each epoch about 25 times slower with 4.0.4; a shorter check with 4.0.5 showed a
+  similar slowdown.
 - `TabularDataSet.setColumnNames(...)` is required before training. Without it, training fails with
   `Class label cannot be null or empty String`.
 - The trainer updates the weights after every training example, also when batch mode is enabled. With 5,000 payments
   and 100 epochs, that is 500,000 updates. `setBatchMode` and `setBatchSize` therefore have no effect, and the example
   does not set them. In a test with the same data and seed, training without batch mode and with batch sizes 32, 500
-  and 2,000 gave identical losses and predictions. This was checked with CPU training only, not with CUDA.
+  and 2,000 gave identical losses and predictions, with both 4.0.4 and 4.0.5. This was checked with CPU training
+  only, not with CUDA.
+- Fixed in 4.0.5: with 4.0.4, a network with a single sigmoid output failed with a `NullPointerException` after it
+  was loaded from a file. This example does not use a sigmoid output.

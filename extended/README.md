@@ -200,7 +200,7 @@ Training and inference use the same encoder instance, `TrainedModel.ENCODER`, th
 
 **Training.** The network has the layers 29 → 32 → 16 (ReLU) → 5 (softmax), one output per route. It is trained with
 cross-entropy loss and the Adam optimizer (learning rate 0.001, 20 epochs) on 20,000 synthetic transactions. The
-weights are updated after every training example (see [Deep Netts 4.0.4 Notes](#deep-netts-404-notes)).
+weights are updated after every training example (see [Deep Netts 4.0.5 Notes](#deep-netts-405-notes)).
 
 **Saving and loading.** Models are written to a temporary file and then moved into place, so an interrupted save never
 leaves a partial model behind. On startup, the saved model is loaded if its number of inputs and outputs matches the
@@ -399,14 +399,24 @@ The tests use a smaller training configuration and run in about 40 seconds. They
 - eligibility, availability and the fee-based fallback;
 - the REST and Actuator endpoints.
 
-## Deep Netts 4.0.4 Notes
+## Deep Netts 4.0.5 Notes
 
-- `FeedForwardNetwork.predict(float[])` throws a `NullPointerException` on a network loaded from a file. The example
-  uses `network.predict(Tensor1D.of(features))` instead.
+The example uses Deep Netts 4.0.5. The issues below were found with 4.0.4 and checked again with 4.0.5. All of them
+are still present except the last one.
+
+- Deep Netts `FeedForwardNetwork.predict(float[])` throws a `NullPointerException` on a network loaded from a file;
+  `predict(Tensor)` works. The example never calls `predict(float[])`: `FeatureEncoder` returns a `Tensor1D`, and
+  `TrainedModel.predict` passes that tensor to the network. Keep it that way when you change the code.
+- `predict` returns the same output array on every call, so the next prediction overwrites the previous scores.
+  `TrainedModel.predict` therefore returns a copy.
 - Training uses one thread (`DeepNetts.getInstance().setMaxThreads(1)`, a JVM-wide setting). With the default
-  multithreading, one epoch took 10.6–11.7 s on the reference machine; with one thread it took 2.5–3.2 s.
+  multithreading, one epoch took 10.6–11.7 s on the reference machine with 4.0.4; with one thread it took 2.5–3.2 s.
+  A shorter check with 4.0.5 showed a similar slowdown.
 - `TabularDataSet.setColumnNames(...)` is required before training; the column names serve as class labels.
 - The trainer updates the weights after every training example, also when batch mode is enabled. `setBatchMode` and
   `setBatchSize` therefore have no effect, and the example has no batch size setting. With the default settings,
-  training with and without batch size 64 gave identical predictions on the evaluation set. This was checked with CPU
-  training only, not with CUDA.
+  training with and without batch size 64 gave identical predictions on the evaluation set. A separate check with
+  batch sizes 32 and 2,000 gave the same result with both 4.0.4 and 4.0.5. This was checked with CPU training only,
+  not with CUDA.
+- Fixed in 4.0.5: with 4.0.4, a network with a single sigmoid output failed with a `NullPointerException` after it
+  was loaded from a file. This example does not use a sigmoid output.

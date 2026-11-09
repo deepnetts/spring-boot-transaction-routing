@@ -39,9 +39,9 @@ public final class TrainedModel {
     }
 
     /**
-     * Runs the network on one input tensor. Uses {@code predict(Tensor)} because in Deep Netts 4.0.4
-     * {@code FeedForwardNetwork.predict(float[])} fails on a network loaded from a file. Deep Netts returns
-     * the same output array on every call, so the scores are copied.
+     * Runs the network on one input tensor from the encoder. Deep Netts {@code predict(float[])} is not used,
+     * because in 4.0.5 it fails on a network loaded from a file. Deep Netts returns the same output array on
+     * every call, so the scores are copied.
      */
     static float[] predict(FeedForwardNetwork network, Tensor1D input) {
         return network.predict(input).getValues().clone();
