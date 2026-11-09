@@ -2,6 +2,7 @@ package com.example.routing.minimal;
 
 import com.example.routing.minimal.PaymentSimulator.LabeledPayment;
 import deepnetts.net.FeedForwardNetwork;
+import deepnetts.tensor.Tensor1D;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -55,8 +56,8 @@ class RoutingModelTest {
 
         assertThat(Files.size(file)).isPositive();
         for (LabeledPayment example : testSet) {
-            float[] features = RoutingModel.toFeatures(example.payment());
-            assertThat(RoutingModel.predict(loaded, features)).containsExactly(RoutingModel.predict(network, features));
+            Tensor1D input = RoutingModel.ENCODER.toTensor(example.payment());
+            assertThat(RoutingModel.predict(loaded, input)).containsExactly(RoutingModel.predict(network, input));
         }
     }
 }

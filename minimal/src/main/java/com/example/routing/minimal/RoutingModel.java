@@ -19,15 +19,17 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 /**
  * The complete machine learning workflow, one method per step:
- * {@link #toFeatures} → {@link #train} → {@link #evaluate} → {@link #save} / {@link #load} → {@link #recommend}.
+ * {@link PaymentEncoder} → {@link #train} → {@link #evaluate} → {@link #save} / {@link #load} → {@link #recommend}.
  *
  * <p>On startup the saved network is loaded, or a new one is trained and saved if there is none.
  * Either way it is then evaluated on payments it has never seen.
@@ -44,8 +46,10 @@ public class RoutingModel {
     static final long TEST_SEED = 2;
 
     private static final Processor[] PROCESSORS = Processor.values();
-    private static final int FEATURE_COUNT = 5;
-    private static final double MAX_LOG_AMOUNT = Math.log1p(10_000);
+
+    /** Step 1, preprocessing: turns a payment into the tensor the network reads. */
+    static final TensorEncoder<PaymentRequest, Tensor1D> ENCODER = new PaymentEncoder();
+    private static final int FEATURE_COUNT = PaymentEncoder.FEATURE_NAMES.size();
 
     static {
         // the network is tiny, so one thread trains much faster than coordinating several
@@ -72,18 +76,7 @@ public class RoutingModel {
         log.info(evaluate(network, new PaymentSimulator(TEST_SEED).generate(TEST_PAYMENTS)).toTable());
     }
 
-    // ---- Step 1: preprocessing - turn a payment into the numbers the network reads ----
-
-    /** Five inputs, each scaled to the range 0..1. */
-    static float[] toFeatures(PaymentRequest payment) {
-        return new float[]{
-                // log scale, because amounts range from 1 EUR to thousands
-                (float) Math.min(1.0, Math.log1p(payment.amount()) / MAX_LOG_AMOUNT),
-                payment.crossBorder() ? 1f : 0f,
-                payment.online() ? 1f : 0f,
-                payment.debitCard() ? 1f : 0f,
-                (float) payment.riskScore()};
-    }
+    // ---- Step 1: preprocessing is done by ENCODER, see PaymentEncoder ----
 
     // ---- Step 2: training ----
 
@@ -93,11 +86,11 @@ public class RoutingModel {
         for (LabeledPayment example : trainingSet) {
             float[] target = new float[PROCESSORS.length];
             target[example.bestProcessor().ordinal()] = 1f; // one-hot: 1 for the best processor
-            dataSet.add(new DataSetItem(toFeatures(example.payment()), target));
+            dataSet.add(new DataSetItem(ENCODER.toTensor(example.payment()), Tensor1D.of(target)));
         }
         // required: Deep Netts uses the output column names as class labels and fails without them
-        dataSet.setColumnNames(new String[]{"amount", "cross_border", "online", "debit_card", "risk_score",
-                Processor.LOCAL_BANK.name(), Processor.GLOBAL_PROCESSOR.name(), Processor.RISK_SPECIALIST.name()});
+        dataSet.setColumnNames(Stream.concat(PaymentEncoder.FEATURE_NAMES.stream(),
+                Arrays.stream(PROCESSORS).map(Processor::name)).toArray(String[]::new));
 
         FeedForwardNetwork network = FeedForwardNetwork.builder()
                 .addInputLayer(FEATURE_COUNT)
@@ -127,7 +120,7 @@ public class RoutingModel {
                 testSet.size(),
                 measure(testSet, Processor::cheapest),
                 measure(testSet, Processor::simpleRule),
-                measure(testSet, payment -> bestScore(predict(network, toFeatures(payment)))),
+                measure(testSet, payment -> bestScore(predict(network, ENCODER.toTensor(payment)))),
                 measure(testSet, PaymentSimulator::bestProcessor));
     }
 
@@ -181,13 +174,14 @@ public class RoutingModel {
 
     /** A Deep Netts network keeps intermediate results in its layers, so one prediction at a time. */
     private synchronized float[] scores(PaymentRequest payment) {
-        return predict(network, toFeatures(payment));
+        return predict(network, ENCODER.toTensor(payment));
     }
 
     /** Runs the network. Returns one softmax score per processor; the scores sum to 1. */
-    static float[] predict(FeedForwardNetwork network, float[] features) {
-        // predict(Tensor) also works on a network loaded from a file; predict(float[]) does not in Deep Netts 4.0.4
-        return network.predict(Tensor1D.of(features)).getValues().clone();
+    static float[] predict(FeedForwardNetwork network, Tensor1D input) {
+        // predict(Tensor) also works on a network loaded from a file; predict(float[]) does not in Deep Netts 4.0.4.
+        // Deep Netts returns the same output array on every call, so the scores are copied.
+        return network.predict(input).getValues().clone();
     }
 
     private static Processor bestScore(float[] scores) {

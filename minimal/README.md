@@ -110,12 +110,15 @@ are not calibrated confidence values.
 
 ## How It Works
 
-All machine learning code is in
-[`RoutingModel`](src/main/java/com/example/routing/minimal/RoutingModel.java), with one method per step:
+The machine learning workflow is in
+[`RoutingModel`](src/main/java/com/example/routing/minimal/RoutingModel.java), with one method per step.
+Preprocessing is done by [`PaymentEncoder`](src/main/java/com/example/routing/minimal/PaymentEncoder.java), an
+implementation of the generic [`TensorEncoder`](src/main/java/com/example/routing/minimal/TensorEncoder.java)
+interface that turns a business record into a Deep Netts tensor.
 
-| Step                | Method          | Description                                                                  |
-|---------------------|-----------------|------------------------------------------------------------------------------|
-| 1. Preprocessing    | `toFeatures`    | Converts the five request fields to numbers from 0 to 1. The amount uses a logarithmic scale. |
+| Step                | Method                   | Description                                                         |
+|---------------------|--------------------------|---------------------------------------------------------------------|
+| 1. Preprocessing    | `PaymentEncoder.toTensor` | Converts the five request fields to a `Tensor1D` with values from 0 to 1. The amount uses a logarithmic scale. |
 | 2. Training         | `train`         | Feed-forward network 5 → 16 (ReLU) → 3 (softmax), cross-entropy loss, Adam optimizer, 100 epochs. |
 | 3. Evaluation       | `evaluate`      | Compares the model with two non-ML baselines on held-out payments.           |
 | 4. Saving / loading | `save` / `load` | Writes and reads the network with Deep Netts `FileIO`.                       |
@@ -133,6 +136,8 @@ src/main/java/com/example/routing/minimal/
 ├── PaymentRequest.java              Request record with validation
 ├── RoutingRecommendation.java       Response record
 ├── Processor.java                   Processors, fees and the two baselines
+├── TensorEncoder.java               Generic interface: business record → Deep Netts tensor
+├── PaymentEncoder.java              Encodes a payment as the network's five inputs
 ├── RoutingModel.java                Machine learning workflow
 └── PaymentSimulator.java            Synthetic training and test data
 ```
@@ -141,8 +146,9 @@ Recommended reading order:
 1. `PaymentRequest` and `RoutingRecommendation`
 2. `Processor`
 3. `RoutingController`
-4. `RoutingModel`
-5. `PaymentSimulator`
+4. `TensorEncoder` and `PaymentEncoder`
+5. `RoutingModel`
+6. `PaymentSimulator`
 
 ## Training Data
 
@@ -201,12 +207,12 @@ On the reference machine (Windows 11, JDK 25.0.4):
 Delete the `model` directory after any change to the inputs or processors, so that a new network is trained.
 
 - **Change fees or processors:** edit `Processor`. The order of the enum constants is the order of the network's
-  outputs. A new processor also needs an approval rule in `PaymentSimulator.approvalProbability` and an entry in
-  the column names in `RoutingModel.train`.
+  outputs. A new processor also needs an approval rule in `PaymentSimulator.approvalProbability`.
 - **Change the inputs:**
   1. Add the field to `PaymentRequest`.
-  2. Encode it in `RoutingModel.toFeatures`, scaled to roughly 0 to 1.
-  3. Update `FEATURE_COUNT` and the column names in `RoutingModel.train`.
+  2. Encode it in `PaymentEncoder.toTensor`, scaled to roughly 0 to 1.
+  3. Add its name to `PaymentEncoder.FEATURE_NAMES`, in the same position. The network size and the column names
+     in `RoutingModel.train` follow from this list.
 - **Use your own data:** replace `PaymentSimulator.generate` with code that returns `LabeledPayment` records built
   from historical payments. Take the selection bias described under Limitations into account.
 - **Tune training:** the hidden layer size, learning rate and number of epochs are set in `RoutingModel.train`.
@@ -218,6 +224,7 @@ mvn test
 ```
 
 The tests check that:
+- the encoder produces one value per feature name, in the documented order and scale;
 - the labels and both baselines follow their rules;
 - training and test data are separate;
 - the model outperforms both baselines on the test set;
