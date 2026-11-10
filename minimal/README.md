@@ -118,7 +118,7 @@ interface that turns a business record into a Deep Netts tensor.
 
 | Step                | Method                   | Description                                                         |
 |---------------------|--------------------------|---------------------------------------------------------------------|
-| 1. Preprocessing    | `PaymentEncoder.toTensor` | Converts the five request fields to a `Tensor1D` with values from 0 to 1. The amount uses a logarithmic scale. |
+| 1. Preprocessing    | `PaymentEncoder.encodeToTensor` | Converts the five request fields to a `Tensor1D` with values from 0 to 1. The amount uses a logarithmic scale. |
 | 2. Training         | `train`         | Feed-forward network 5 → 16 (ReLU) → 3 (softmax), cross-entropy loss, Adam optimizer, 100 epochs. |
 | 3. Evaluation       | `evaluate`      | Compares the model with two non-ML baselines on held-out payments.           |
 | 4. Saving / loading | `save` / `load` | Writes and reads the network with Deep Netts `FileIO`.                       |
@@ -210,7 +210,7 @@ Delete the `model` directory after any change to the inputs or processors, so th
   outputs. A new processor also needs an approval rule in `PaymentSimulator.approvalProbability`.
 - **Change the inputs:**
   1. Add the field to `PaymentRequest`.
-  2. Encode it in `PaymentEncoder.toTensor`, scaled to roughly 0 to 1.
+  2. Encode it in `PaymentEncoder.encodeToTensor`, scaled to roughly 0 to 1.
   3. Add its name to `PaymentEncoder.FEATURE_NAMES`, in the same position. The network size and the column names
      in `RoutingModel.train` follow from this list.
 - **Use your own data:** replace `PaymentSimulator.generate` with code that returns `LabeledPayment` records built

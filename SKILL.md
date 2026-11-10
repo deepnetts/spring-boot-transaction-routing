@@ -27,9 +27,9 @@ workflow. Read the README of the example you are changing before you start.
    network's output neurons. Reordering or inserting constants invalidates saved models.
 2. **Preprocessing must match the network.** Every input must be encoded in the same position for training and
    inference, scaled to roughly −1 to 1.
-   - Minimal: `PaymentEncoder.toTensor` and `PaymentEncoder.FEATURE_NAMES` must agree; the network size and the
+   - Minimal: `PaymentEncoder.encodeToTensor` and `PaymentEncoder.FEATURE_NAMES` must agree; the network size and the
      column names in `train` are derived from `FEATURE_NAMES`, and `PaymentEncoderTest` checks the count.
-   - Extended: `FeatureEncoder.toTensor` and `featureNames` must agree; `toTensor` throws if the counts differ.
+   - Extended: `FeatureEncoder.encodeToTensor` and `featureNames` must agree; `encodeToTensor` throws if the counts differ.
 3. **Keep evaluation data independent.** Training data must never be generated with the evaluation seed or overlap
    the evaluation set. Do not tune thresholds or hyperparameters on the evaluation set and then report it as a held-out
    result.
@@ -59,7 +59,7 @@ workflow. Read the README of the example you are changing before you start.
 ### Add a model input
 
 1. Add the field, with validation, to `PaymentRequest` or `Transaction`.
-2. Encode it in `PaymentEncoder.toTensor` or `FeatureEncoder.toTensor`, and add its name to
+2. Encode it in `PaymentEncoder.encodeToTensor` or `FeatureEncoder.encodeToTensor`, and add its name to
    `PaymentEncoder.FEATURE_NAMES` or `FeatureEncoder.featureNames`, in the same position.
 3. Make the simulator use the field. An input that does not influence the labels carries no signal.
 4. Update `requests.http`, the README request tables and the tests. Delete the saved model.

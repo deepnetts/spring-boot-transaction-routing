@@ -113,7 +113,7 @@ public class RoutingModelTrainer {
                 new TabularDataSet<>(FeatureEncoder.FEATURE_COUNT, Route.values().length);
         for (LabeledTransaction example : examples) {
             dataSet.add(new DataSetItem(
-                    TrainedModel.ENCODER.toTensor(example.transaction()),
+                    TrainedModel.ENCODER.encodeToTensor(example.transaction()),
                     Tensor1D.of(TrainedModel.oneHot(example.bestRoute()))));
         }
         String[] columns = new String[FeatureEncoder.FEATURE_COUNT + Route.values().length];
@@ -129,7 +129,7 @@ public class RoutingModelTrainer {
                                  Float trainingLoss, Integer epochs) {
         // like RoutingService: the model only chooses among routes that can process the transaction
         Function<Transaction, Route> modelChoice = tx -> {
-            float[] scores = TrainedModel.predict(network, TrainedModel.ENCODER.toTensor(tx));
+            float[] scores = TrainedModel.predict(network, TrainedModel.ENCODER.encodeToTensor(tx));
             return bestEligible(tx, Comparator.comparingDouble(route -> scores[route.ordinal()]));
         };
 

@@ -14,7 +14,7 @@ public class PaymentEncoder implements TensorEncoder<PaymentRequest, Tensor1D> {
     private static final double MAX_LOG_AMOUNT = Math.log1p(10_000);
 
     @Override
-    public Tensor1D toTensor(PaymentRequest payment) {
+    public Tensor1D encodeToTensor(PaymentRequest payment) {
         return new Tensor1D(
                 // log scale, because amounts range from 1 EUR to thousands
                 (float) Math.min(1.0, Math.log1p(payment.amount()) / MAX_LOG_AMOUNT),

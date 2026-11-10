@@ -56,7 +56,7 @@ class RoutingModelTest {
 
         assertThat(Files.size(file)).isPositive();
         for (LabeledPayment example : testSet) {
-            Tensor1D input = RoutingModel.ENCODER.toTensor(example.payment());
+            Tensor1D input = RoutingModel.ENCODER.encodeToTensor(example.payment());
             assertThat(RoutingModel.predict(loaded, input)).containsExactly(RoutingModel.predict(network, input));
         }
     }

@@ -79,7 +79,7 @@ class RoutingModelTrainerTest {
 
     private static Set<String> encoded(List<LabeledTransaction> examples) {
         return examples.stream()
-                .map(example -> Arrays.toString(TrainedModel.ENCODER.toTensor(example.transaction()).getValues()))
+                .map(example -> Arrays.toString(TrainedModel.ENCODER.encodeToTensor(example.transaction()).getValues()))
                 .collect(Collectors.toSet());
     }
 }

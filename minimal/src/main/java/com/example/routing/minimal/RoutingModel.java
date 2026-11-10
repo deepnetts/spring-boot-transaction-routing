@@ -86,7 +86,7 @@ public class RoutingModel {
         for (LabeledPayment example : trainingSet) {
             float[] target = new float[PROCESSORS.length];
             target[example.bestProcessor().ordinal()] = 1f; // one-hot: 1 for the best processor
-            dataSet.add(new DataSetItem(ENCODER.toTensor(example.payment()), Tensor1D.of(target)));
+            dataSet.add(new DataSetItem(ENCODER.encodeToTensor(example.payment()), Tensor1D.of(target)));
         }
         // required: Deep Netts uses the output column names as class labels and fails without them
         dataSet.setColumnNames(Stream.concat(PaymentEncoder.FEATURE_NAMES.stream(),
@@ -120,7 +120,7 @@ public class RoutingModel {
                 testSet.size(),
                 measure(testSet, Processor::cheapest),
                 measure(testSet, Processor::simpleRule),
-                measure(testSet, payment -> bestScore(predict(network, ENCODER.toTensor(payment)))),
+                measure(testSet, payment -> bestScore(predict(network, ENCODER.encodeToTensor(payment)))),
                 measure(testSet, PaymentSimulator::bestProcessor));
     }
 
@@ -174,7 +174,7 @@ public class RoutingModel {
 
     /** A Deep Netts network keeps intermediate results in its layers, so one prediction at a time. */
     private synchronized float[] scores(PaymentRequest payment) {
-        return predict(network, ENCODER.toTensor(payment));
+        return predict(network, ENCODER.encodeToTensor(payment));
     }
 
     /** Runs the network. Returns one softmax score per processor; the scores sum to 1. */

@@ -375,7 +375,7 @@ newly trained one. Delete `models/routing-model.dnet` after other changes to the
   new route also needs a case in `TrainingDataGenerator.approvalRate`.
 - **Add a feature:**
   1. Add the field to `Transaction`.
-  2. Encode it in `FeatureEncoder.toTensor`.
+  2. Encode it in `FeatureEncoder.encodeToTensor`.
   3. Add its name in `FeatureEncoder.featureNames`, in the same position.
 - **Use your own data:** replace `TrainingDataGenerator` with a reader that returns `LabeledTransaction` records from
   historical authorizations, and evaluate on a held-out part of the same data. See Limitations for selection bias.

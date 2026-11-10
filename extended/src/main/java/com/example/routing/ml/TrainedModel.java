@@ -32,7 +32,7 @@ public final class TrainedModel {
 
     /** Returns one score per {@link Route}, indexed by ordinal; scores sum to 1. */
     public float[] predict(Transaction tx) {
-        Tensor1D input = ENCODER.toTensor(tx);
+        Tensor1D input = ENCODER.encodeToTensor(tx);
         synchronized (network) {
             return predict(network, input);
         }

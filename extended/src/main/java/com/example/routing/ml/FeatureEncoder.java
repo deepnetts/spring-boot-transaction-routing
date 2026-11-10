@@ -29,7 +29,7 @@ public final class FeatureEncoder implements TensorEncoder<Transaction, Tensor1D
     public static final int FEATURE_COUNT = FEATURE_NAMES.size();
 
     @Override
-    public Tensor1D toTensor(Transaction tx) {
+    public Tensor1D encodeToTensor(Transaction tx) {
         float[] features = new float[FEATURE_COUNT];
         int i = 0;
 
