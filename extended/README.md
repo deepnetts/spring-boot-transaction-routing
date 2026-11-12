@@ -143,7 +143,7 @@ The `modelVersion` value is illustrative. Each newly trained model receives a ra
 
 | Status                     | Cause                                                                     |
 |----------------------------|---------------------------------------------------------------------------|
-| `400 Bad Request`          | A required field is missing or a value does not match its constraints.   |
+| `400 Bad Request`          | A required field is missing or a value does not match its constraints. The `errors` property names each invalid field, for example `"currency: must match \"[A-Z]{3}\""`. |
 | `422 Unprocessable Content`| No route can process the transaction. The `excluded` property lists the reasons. |
 
 ### `GET /api/routing/routes`
@@ -271,7 +271,7 @@ labels because the model does not learn the label noise.
 
 On the reference machine (Windows 11, JDK 25.0.4):
 - A first start took 74.3 s, of which training was 67.8 s.
-- A start that loads the saved model took 4.4–4.7 s.
+- A start that loads the saved model took 4.4–8.4 s.
 
 ## Monitoring
 
@@ -316,6 +316,9 @@ Manual retraining (`POST /api/routing/model/retrain`) and scheduled retraining b
    active model's.
 4. If the candidate passes, save it and switch to it without interrupting requests in progress. Otherwise keep the
    active model and leave the saved file unchanged.
+
+After a retraining, `GET /api/routing/model` and the health endpoint report the new model. Its metrics differ slightly
+from the tables in this README, which describe the first model trained with the default seed.
 
 Scheduled retraining is disabled by default. To enable it, set a Spring cron expression in `application.yml` or as an
 environment variable:
@@ -418,5 +421,8 @@ are still present except the last one.
   training with and without batch size 64 gave identical predictions on the evaluation set. A separate check with
   batch sizes 32 and 2,000 gave the same result with both 4.0.4 and 4.0.5. This was checked with CPU training only,
   not with CUDA.
+- Deep Netts logs its training progress, one line per epoch, through `java.util.logging`. The lines go to standard
+  error, so some IDEs show them in red; they are not errors. To hide them, set `logging.level.deepnetts` to `WARN`
+  in `application.yml`.
 - Fixed in 4.0.5: with 4.0.4, a network with a single sigmoid output failed with a `NullPointerException` after it
   was loaded from a file. This example does not use a sigmoid output.

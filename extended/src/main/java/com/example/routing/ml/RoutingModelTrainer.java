@@ -66,8 +66,8 @@ public class RoutingModelTrainer {
         BackpropagationTrainer trainer = network.getTrainer();
         trainer.setOptimizer(OptimizerType.ADAM)
                 .setLearningRate(properties.learningRate())
-                .setMaxEpochs(properties.maxEpochs())
-                .setMaxError(properties.maxError())
+                .setStopEpochs(properties.maxEpochs())
+                .setStopError(properties.maxError())
                 .setShuffle(true);
         // Deep Netts 4.0.5 updates the weights after every training example; its batch settings have no effect
 

@@ -42,6 +42,14 @@ Content-Type: application/json
 
 {"available": false}
 
+### The same payment as demo-1 while the route is offline -> GLOBAL_ACQUIRER, DOMESTIC_ACQUIRER is excluded as "route unavailable"
+POST http://localhost:8080/api/routing/decisions
+Content-Type: application/json
+
+{"transactionId": "demo-1-outage", "amount": 120.00, "currency": "USD", "cardBrand": "VISA", "cardType": "CREDIT",
+ "issuerCountry": "US", "merchantCountry": "US", "mcc": "5411", "channel": "ECOMMERCE",
+ "threeDsAuthenticated": true, "customerRiskScore": 0.05}
+
 ### Bring the route back online
 PUT http://localhost:8080/api/routing/routes/DOMESTIC_ACQUIRER/availability
 Content-Type: application/json

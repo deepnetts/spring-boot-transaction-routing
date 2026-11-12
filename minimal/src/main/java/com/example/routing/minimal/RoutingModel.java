@@ -103,7 +103,7 @@ public class RoutingModel {
         network.getTrainer()
                 .setOptimizer(OptimizerType.ADAM)
                 .setLearningRate(0.001f)
-                .setMaxEpochs(100);
+                .setStopEpochs(100);
 
         log.info("Training routing model on {} payments", trainingSet.size());
         long start = System.nanoTime();

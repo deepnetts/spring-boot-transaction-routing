@@ -98,7 +98,19 @@ are not calibrated confidence values.
 
 | Status            | Cause                                                     |
 |-------------------|-----------------------------------------------------------|
-| `400 Bad Request` | `amount` is not positive or `riskScore` is outside 0 to 1. |
+| `400 Bad Request` | `amount` is not positive, `riskScore` is outside 0 to 1, a field is missing, or the body is not valid JSON. |
+
+Errors use the RFC 9457 problem details format. For invalid values, `errors` names each field:
+
+```json
+{
+  "detail": "Invalid payment",
+  "instance": "/api/routing/recommendation",
+  "status": 400,
+  "title": "Bad Request",
+  "errors": ["amount: must be greater than 0", "riskScore: must be less than or equal to 1.0"]
+}
+```
 
 **Example scenarios**
 
@@ -188,7 +200,7 @@ same results.
 
 On the reference machine (Windows 11, JDK 25.0.4):
 - A first start took 11.5–17.5 s, of which training was 7.7–12.6 s.
-- A start that loads the saved model took 3.4 s.
+- A start that loads the saved model took 3.4–7.8 s.
 
 ## Limitations
 
@@ -254,5 +266,8 @@ are still present except the last one.
   does not set them. In a test with the same data and seed, training without batch mode and with batch sizes 32, 500
   and 2,000 gave identical losses and predictions, with both 4.0.4 and 4.0.5. This was checked with CPU training
   only, not with CUDA.
+- Deep Netts logs its training progress, one line per epoch, through `java.util.logging`. The lines go to standard
+  error, so some IDEs show them in red; they are not errors. To hide them, set `logging.level.deepnetts=WARN` in
+  `application.properties`.
 - Fixed in 4.0.5: with 4.0.4, a network with a single sigmoid output failed with a `NullPointerException` after it
   was loaded from a file. This example does not use a sigmoid output.

@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.nio.file.Path;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -69,7 +70,9 @@ class RoutingControllerTest {
     void invalidTransactionReturns400() throws Exception {
         mockMvc.perform(post("/api/routing/decisions").contentType(MediaType.APPLICATION_JSON)
                         .content(VISA_PAYMENT.replace("\"USD\"", "\"usd\"")))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.length()").value(1))
+                .andExpect(jsonPath("$.errors[0]").value(startsWith("currency:")));
     }
 
     @Test

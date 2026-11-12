@@ -12,6 +12,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.file.Path;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -58,7 +60,20 @@ class RoutingControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"amount": -5, "crossBorder": false, "online": true, "debitCard": false, "riskScore": 3}"""))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.length()").value(2))
+                .andExpect(jsonPath("$.errors[0]").value(startsWith("amount:")))
+                .andExpect(jsonPath("$.errors[1]").value(startsWith("riskScore:")));
+    }
+
+    @Test
+    void paymentWithAMissingFieldIsRejected() throws Exception {
+        mockMvc.perform(post("/api/routing/recommendation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"amount": 50, "crossBorder": false, "online": true, "debitCard": false}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value(containsString("field is missing")));
     }
 
     private void recommend(String payment, String expectedProcessor) throws Exception {
