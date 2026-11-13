@@ -1,4 +1,4 @@
-package com.example.routing.minimal;
+package com.example.routing.minimal.domain;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -28,13 +28,13 @@ public enum Processor {
     }
 
     /** Fee in EUR the processor charges for this payment. */
-    public double fee(PaymentRequest payment) {
+    public double fee(Payment payment) {
         double rate = payment.debitCard() ? debitCardRate : creditCardRate;
         return payment.amount() * rate + fixedFee;
     }
 
     /** The non-ML baseline: always send the payment to the processor with the lowest fee. */
-    public static Processor cheapest(PaymentRequest payment) {
+    public static Processor cheapest(Payment payment) {
         return Arrays.stream(values())
                 .min(Comparator.comparingDouble(processor -> processor.fee(payment)))
                 .orElseThrow();
@@ -44,7 +44,7 @@ public enum Processor {
      * A second, stronger non-ML baseline: a hand-written rule of thumb. Its risk threshold was picked
      * by trying a few values on simulated payments, so it benefits from knowing the simulator.
      */
-    public static Processor simpleRule(PaymentRequest payment) {
+    public static Processor simpleRule(Payment payment) {
         if (payment.riskScore() > 0.25) {
             return RISK_SPECIALIST;
         }

@@ -1,4 +1,4 @@
-package com.example.routing.minimal;
+package com.example.routing.minimal.ml;
 
 import deepnetts.tensor.TensorBase;
 

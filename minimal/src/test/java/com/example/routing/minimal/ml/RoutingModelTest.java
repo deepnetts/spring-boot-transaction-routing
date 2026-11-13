@@ -1,6 +1,7 @@
-package com.example.routing.minimal;
+package com.example.routing.minimal.ml;
 
-import com.example.routing.minimal.PaymentSimulator.LabeledPayment;
+import com.example.routing.minimal.domain.Processor;
+import com.example.routing.minimal.ml.PaymentSimulator.LabeledPayment;
 import deepnetts.net.FeedForwardNetwork;
 import deepnetts.tensor.Tensor1D;
 import org.junit.jupiter.api.BeforeAll;

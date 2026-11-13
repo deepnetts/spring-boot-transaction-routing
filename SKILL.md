@@ -10,16 +10,17 @@ workflow. Read the README of the example you are changing before you start.
 
 ## Repository map
 
-| Concern                    | `minimal/` (package `com.example.routing.minimal`) | `extended/` (package `com.example.routing`)                |
+| Concern                    | `minimal/` (package `com.example.routing.minimal`)  | `extended/` (package `com.example.routing`)                |
 |----------------------------|-----------------------------------------------------|------------------------------------------------------------|
-| Processors and fees        | `Processor`                                         | `domain/Route`                                             |
-| Request record             | `PaymentRequest`                                    | `domain/Transaction`                                       |
-| Synthetic data and labels  | `PaymentSimulator`                                  | `ml/TrainingDataGenerator`                                 |
-| Preprocessing              | `PaymentEncoder` (implements `TensorEncoder`)       | `ml/FeatureEncoder` (implements `ml/TensorEncoder`)        |
-| Training and evaluation    | `RoutingModel.train`, `RoutingModel.evaluate`       | `ml/RoutingModelTrainer`                                   |
-| Saving, loading, retraining| `RoutingModel.save`, `RoutingModel.load`            | `ml/RoutingModelService`                                   |
+| Processors and fees        | `domain/Processor`                                  | `domain/Route`                                             |
+| Request record             | `domain/Payment`                                    | `domain/Transaction`                                       |
+| Synthetic data and labels  | `ml/PaymentSimulator`                               | `ml/TrainingDataGenerator`                                 |
+| Preprocessing              | `ml/PaymentEncoder` (implements `ml/TensorEncoder`) | `ml/FeatureEncoder` (implements `ml/TensorEncoder`)        |
+| Training and evaluation    | `ml/RoutingModel` (`train`, `evaluate`)             | `ml/RoutingModelTrainer`                                   |
+| Saving, loading, retraining| `ml/RoutingModel` (`save`, `load`)                  | `ml/RoutingModelService`                                   |
 | Configuration              | `application.properties`                            | `application.yml`, `config/ModelProperties`                |
-| Tests                      | `src/test/.../minimal/`                             | `src/test/...`, small training settings in `TestModelProperties` |
+| REST endpoint              | `web/RoutingController`                             | `web/RoutingController`                                    |
+| Tests                      | `src/test/.../minimal/ml`, `.../minimal/web`        | `src/test/...`, small training settings in `TestModelProperties` |
 
 ## Rules
 
@@ -58,7 +59,7 @@ workflow. Read the README of the example you are changing before you start.
 
 ### Add a model input
 
-1. Add the field, with validation, to `PaymentRequest` or `Transaction`.
+1. Add the field, with validation, to `Payment` or `Transaction`.
 2. Encode it in `PaymentEncoder.encodeToTensor` or `FeatureEncoder.encodeToTensor`, and add its name to
    `PaymentEncoder.FEATURE_NAMES` or `FeatureEncoder.featureNames`, in the same position.
 3. Make the simulator use the field. An input that does not influence the labels carries no signal.

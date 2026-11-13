@@ -123,9 +123,9 @@ Errors use the RFC 9457 problem details format. For invalid values, `errors` nam
 ## How It Works
 
 The machine learning workflow is in
-[`RoutingModel`](src/main/java/com/example/routing/minimal/RoutingModel.java), with one method per step.
-Preprocessing is done by [`PaymentEncoder`](src/main/java/com/example/routing/minimal/PaymentEncoder.java), an
-implementation of the generic [`TensorEncoder`](src/main/java/com/example/routing/minimal/TensorEncoder.java)
+[`RoutingModel`](src/main/java/com/example/routing/minimal/ml/RoutingModel.java), with one method per step.
+Preprocessing is done by [`PaymentEncoder`](src/main/java/com/example/routing/minimal/ml/PaymentEncoder.java), an
+implementation of the generic [`TensorEncoder`](src/main/java/com/example/routing/minimal/ml/TensorEncoder.java)
 interface that turns a business record into a Deep Netts tensor.
 
 | Step                | Method                   | Description                                                         |
@@ -143,24 +143,27 @@ Project layout:
 
 ```text
 src/main/java/com/example/routing/minimal/
-├── MinimalRoutingApplication.java   Spring Boot entry point
-├── RoutingController.java           REST endpoint
-├── PaymentRequest.java              Request record with validation
-├── RoutingRecommendation.java       Response record
-├── Processor.java                   Processors, fees and the two baselines
-├── TensorEncoder.java               Generic interface: business record → Deep Netts tensor
-├── PaymentEncoder.java              Encodes a payment as the network's five inputs
-├── RoutingModel.java                Machine learning workflow
-└── PaymentSimulator.java            Synthetic training and test data
+├── MinimalRoutingApplication.java      Spring Boot entry point
+├── domain/
+│   ├── Payment.java                    Request record with validation
+│   ├── RoutingRecommendation.java      Response record
+│   └── Processor.java                  Processors, fees and the two baselines
+├── ml/
+│   ├── TensorEncoder.java              Generic interface: business record → Deep Netts tensor
+│   ├── PaymentEncoder.java             Encodes a payment as the network's five inputs
+│   ├── RoutingModel.java               Machine learning workflow
+│   └── PaymentSimulator.java           Synthetic training and test data
+└── web/
+    └── RoutingController.java          REST endpoint and error responses
 ```
 
+The packages separate three concerns: `domain` holds the business records and rules and knows nothing about machine
+learning, `ml` holds everything that touches Deep Netts, and `web` holds the HTTP layer.
+
 Recommended reading order:
-1. `PaymentRequest` and `RoutingRecommendation`
-2. `Processor`
-3. `RoutingController`
-4. `TensorEncoder` and `PaymentEncoder`
-5. `RoutingModel`
-6. `PaymentSimulator`
+1. `domain`: `Payment` and `RoutingRecommendation`, then `Processor`
+2. `web`: `RoutingController`
+3. `ml`: `TensorEncoder` and `PaymentEncoder`, then `RoutingModel`, then `PaymentSimulator`
 
 ## Training Data
 
@@ -221,7 +224,7 @@ Delete the `model` directory after any change to the inputs or processors, so th
 - **Change fees or processors:** edit `Processor`. The order of the enum constants is the order of the network's
   outputs. A new processor also needs an approval rule in `PaymentSimulator.approvalProbability`.
 - **Change the inputs:**
-  1. Add the field to `PaymentRequest`.
+  1. Add the field to `Payment`.
   2. Encode it in `PaymentEncoder.encodeToTensor`, scaled to roughly 0 to 1.
   3. Add its name to `PaymentEncoder.FEATURE_NAMES`, in the same position. The network size and the column names
      in `RoutingModel.train` follow from this list.

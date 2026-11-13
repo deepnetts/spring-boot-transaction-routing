@@ -1,4 +1,4 @@
-package com.example.routing.minimal;
+package com.example.routing.minimal.domain;
 
 import java.util.Map;
 

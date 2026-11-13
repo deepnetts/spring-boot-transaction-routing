@@ -1,6 +1,8 @@
-package com.example.routing.minimal;
+package com.example.routing.minimal.ml;
 
-import com.example.routing.minimal.PaymentSimulator.LabeledPayment;
+import com.example.routing.minimal.domain.Payment;
+import com.example.routing.minimal.domain.Processor;
+import com.example.routing.minimal.ml.PaymentSimulator.LabeledPayment;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -14,9 +16,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class PaymentSimulatorTest {
 
-    static final PaymentRequest SAFE_DOMESTIC_DEBIT = new PaymentRequest(80, false, false, true, 0.05);
-    static final PaymentRequest FOREIGN_CARD_ONLINE = new PaymentRequest(120, true, true, false, 0.05);
-    static final PaymentRequest RISKY_ONLINE = new PaymentRequest(60, false, true, false, 0.70);
+    static final Payment SAFE_DOMESTIC_DEBIT = new Payment(80, false, false, true, 0.05);
+    static final Payment FOREIGN_CARD_ONLINE = new Payment(120, true, true, false, 0.05);
+    static final Payment RISKY_ONLINE = new Payment(60, false, true, false, 0.70);
 
     @Test
     void labelsFollowTheBusinessLogic() {
@@ -51,11 +53,11 @@ class PaymentSimulatorTest {
 
     @Test
     void sameSeedGivesSameDataAndTestDataIsSeparateFromTrainingData() {
-        Function<Long, List<PaymentRequest>> generate = seed -> new PaymentSimulator(seed).generate(1_000).stream()
+        Function<Long, List<Payment>> generate = seed -> new PaymentSimulator(seed).generate(1_000).stream()
                 .map(LabeledPayment::payment).toList();
         assertThat(generate.apply(RoutingModel.TRAINING_SEED)).isEqualTo(generate.apply(RoutingModel.TRAINING_SEED));
 
-        Set<PaymentRequest> training = new HashSet<>(generate.apply(RoutingModel.TRAINING_SEED));
+        Set<Payment> training = new HashSet<>(generate.apply(RoutingModel.TRAINING_SEED));
         assertThat(generate.apply(RoutingModel.TEST_SEED)).noneMatch(training::contains);
     }
 }

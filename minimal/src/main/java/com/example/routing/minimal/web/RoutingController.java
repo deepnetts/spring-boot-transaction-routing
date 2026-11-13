@@ -1,5 +1,8 @@
-package com.example.routing.minimal;
+package com.example.routing.minimal.web;
 
+import com.example.routing.minimal.domain.Payment;
+import com.example.routing.minimal.domain.RoutingRecommendation;
+import com.example.routing.minimal.ml.RoutingModel;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -20,7 +23,7 @@ public class RoutingController {
     }
 
     @PostMapping("/api/routing/recommendation")
-    public RoutingRecommendation recommend(@Valid @RequestBody PaymentRequest payment) {
+    public RoutingRecommendation recommend(@Valid @RequestBody Payment payment) {
         return model.recommend(payment);
     }
 

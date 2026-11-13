@@ -1,6 +1,9 @@
-package com.example.routing.minimal;
+package com.example.routing.minimal.ml;
 
-import com.example.routing.minimal.PaymentSimulator.LabeledPayment;
+import com.example.routing.minimal.domain.Payment;
+import com.example.routing.minimal.domain.Processor;
+import com.example.routing.minimal.domain.RoutingRecommendation;
+import com.example.routing.minimal.ml.PaymentSimulator.LabeledPayment;
 import deepnetts.core.DeepNetts;
 import deepnetts.data.DataSetItem;
 import deepnetts.data.TabularDataSet;
@@ -48,7 +51,7 @@ public class RoutingModel {
     private static final Processor[] PROCESSORS = Processor.values();
 
     /** Step 1, preprocessing: turns a payment into the tensor the network reads. */
-    static final TensorEncoder<PaymentRequest, Tensor1D> ENCODER = new PaymentEncoder();
+    static final TensorEncoder<Payment, Tensor1D> ENCODER = new PaymentEncoder();
     private static final int FEATURE_COUNT = PaymentEncoder.FEATURE_NAMES.size();
 
     static {
@@ -128,13 +131,13 @@ public class RoutingModel {
      * Business result of a routing strategy, measured with the simulator's hidden approval probabilities.
      * A payment is approved with probability {@code approval}; only then is the amount received and the fee paid.
      */
-    private static Evaluation.Result measure(List<LabeledPayment> testSet, Function<PaymentRequest, Processor> strategy) {
+    private static Evaluation.Result measure(List<LabeledPayment> testSet, Function<Payment, Processor> strategy) {
         int bestChoices = 0;
         double approvals = 0;
         double approvedSales = 0;
         double feesPaid = 0;
         for (LabeledPayment example : testSet) {
-            PaymentRequest payment = example.payment();
+            Payment payment = example.payment();
             Processor processor = strategy.apply(payment);
             double approval = PaymentSimulator.approvalProbability(processor, payment);
             if (processor == example.bestProcessor()) {
@@ -163,7 +166,7 @@ public class RoutingModel {
 
     // ---- Step 5: inference - used by the REST endpoint ----
 
-    public RoutingRecommendation recommend(PaymentRequest payment) {
+    public RoutingRecommendation recommend(Payment payment) {
         float[] scores = scores(payment);
         Map<Processor, Double> modelScores = new EnumMap<>(Processor.class);
         for (Processor processor : PROCESSORS) {
@@ -173,7 +176,7 @@ public class RoutingModel {
     }
 
     /** A Deep Netts network keeps intermediate results in its layers, so one prediction at a time. */
-    private synchronized float[] scores(PaymentRequest payment) {
+    private synchronized float[] scores(Payment payment) {
         return predict(network, ENCODER.encodeToTensor(payment));
     }
 

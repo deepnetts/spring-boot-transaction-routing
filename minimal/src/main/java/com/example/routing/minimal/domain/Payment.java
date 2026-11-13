@@ -1,4 +1,4 @@
-package com.example.routing.minimal;
+package com.example.routing.minimal.domain;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Positive;
  * @param debitCard   debit card (true) or credit card (false)
  * @param riskScore   fraud score from the merchant's risk system, 0 = safe, 1 = very risky
  */
-public record PaymentRequest(
+public record Payment(
         @Positive double amount,
         boolean crossBorder,
         boolean online,

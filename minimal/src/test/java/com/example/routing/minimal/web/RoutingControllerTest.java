@@ -1,4 +1,4 @@
-package com.example.routing.minimal;
+package com.example.routing.minimal.web;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
