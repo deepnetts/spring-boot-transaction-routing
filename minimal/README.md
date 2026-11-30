@@ -1,4 +1,4 @@
-# Transaction Routing with Deep Netts
+# Payment Routing with Spring Boot and Deep Netts: Minimal Example
 
 This example shows how to train a Deep Netts neural network inside a Spring Boot application and use it in a REST
 endpoint. The application recommends one of three payment processors for a card payment. The network is trained on

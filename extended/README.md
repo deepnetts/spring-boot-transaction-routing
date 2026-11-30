@@ -1,4 +1,4 @@
-# Transaction Routing with Deep Netts
+# Payment Routing with Spring Boot and Deep Netts: Extended Example
 
 This is the extended transaction routing example. A Spring Boot service routes card authorizations to one of five
 payment processors. Hard business rules decide which processors can take a transaction, and a Deep Netts neural

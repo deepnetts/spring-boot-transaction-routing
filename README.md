@@ -1,4 +1,4 @@
-# Transaction Routing with Deep Netts
+# Payment Routing with Spring Boot and Deep Netts
 
 This repository contains two Spring Boot examples that use a Deep Netts neural network to choose a payment processor
 for a card transaction. Both examples train on synthetic data, run locally and need no external services.
